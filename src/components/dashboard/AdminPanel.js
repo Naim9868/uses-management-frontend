@@ -69,6 +69,8 @@ const AdminPanel = () => {
     return matchesSearch && matchesRole;
   });
 
+  console.log("all users:", users);
+
   if (loading) {
     return (
       <div className="admin-container">

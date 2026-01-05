@@ -69,7 +69,7 @@ const ResetPassword = () => {
         // Redirect to login after 3 seconds
         setTimeout(() => {
           navigate('/login');
-        }, 3000);
+        }, 1000);
       } else {
         setMessage(`❌ ${result.message}`);
       }

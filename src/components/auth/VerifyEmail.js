@@ -14,7 +14,7 @@ const VerifyEmail = () => {
         const verifyToken = async () => {
             const token = searchParams.get('token');
         
-            console.log('🔑 Token from URL:', token);
+            // console.log('🔑 Token from URL:', token);
 
             if (!token) {
                 setMessage('Invalid verification link: No token found');
@@ -27,6 +27,8 @@ const VerifyEmail = () => {
                 setMessage(result.message);
                 setSuccess(true);
                 
+                console.log(result.message);
+
                 // Redirect to login after 3 seconds
                 setTimeout(() => {
                     navigate('/login');

@@ -3,7 +3,11 @@ import api from './api';
 
 // Register user
 export const register = async (userData) => {
-  const response = await api.post('/auth/register', userData);
+  const response = await api.post('/auth/register', 
+    userData,
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+  // console.log(response.data);
   return response.data; //registerUser response comes here.
 };
 
@@ -14,13 +18,13 @@ export const login = async (credentials) => {
     localStorage.setItem('token', response.data.token);
     localStorage.setItem('user', JSON.stringify(response.data.user));
   }
-  console.log(response.data); //response come from loginUser
+  // console.log(response.data); //response come from loginUser
   return response.data;
 };
 
 // Verify email
 export const verifyEmail = async (token) => {
-  const response = await api.get(`/auth/verify-email?token=${token}`);
+  const response = await api.post(`/auth/verify-email?token=${token}`);
   // console.log(response.data);
   return response.data;
 };

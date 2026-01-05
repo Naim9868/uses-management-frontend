@@ -45,6 +45,8 @@ const Register = () => {
       password: formData.password
     });
 
+    console.log(result);
+    
     if (result.success) {
       setMessage('Registration successful! Please check your email for verification.');
       setTimeout(() => {

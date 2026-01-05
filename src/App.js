@@ -16,7 +16,7 @@ import './App.css';
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
-  console.log(user);
+  // console.log(user);
   if (loading) {
     return <div className="loading">Loading...</div>;
   }
@@ -27,7 +27,7 @@ const ProtectedRoute = ({ children }) => {
 // Admin Route Component
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  console.log(user);
+  // console.log(user);
   if (loading) {
     return <div className="loading">Loading...</div>;
   }

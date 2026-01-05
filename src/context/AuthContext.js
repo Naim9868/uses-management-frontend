@@ -48,9 +48,13 @@ export const AuthProvider = ({ children }) => {
       const result = await authService.register(userData);
       return { success: true, data: result };
     } catch (error) {
+      console.log(error);
       return { 
         success: false, 
-        error: error.response?.data?.message || 'Registration failed' 
+        error:
+          error.response?.data?.errors?.email ||
+          error.response?.data?.message ||
+          'Registration failed' 
       };
     }
   };

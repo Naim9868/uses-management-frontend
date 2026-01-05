@@ -22,6 +22,8 @@ const Profile = () => {
     confirmPassword: ''
   });
 
+  const [userData, setUserData] = useState(null);
+
   useEffect(() => {
     loadProfile();
   }, []);
@@ -29,6 +31,7 @@ const Profile = () => {
   const loadProfile = async () => {
     try {
       const result = await getProfile();
+      setUserData(result);
       setProfile(result.user);
       setProfileForm({
         name: result.user.name,
@@ -47,7 +50,11 @@ const Profile = () => {
 
     try {
       await updateProfile(profileForm);
+     
       setMessage('Profile updated successfully');
+      setTimeout(()=>{
+              setMessage('');
+      }, 5000);
       loadProfile(); // Reload profile data
     } catch (error) {
       setMessage(error.response?.data?.message || 'Error updating profile');
@@ -91,10 +98,30 @@ const Profile = () => {
   return (
     <div className="profile-container">
       <h2>User Profile</h2>
+
+      <div className="mt-8 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
+            {/* <button 
+              onClick={fetchAboutData}
+              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors mr-4"
+            >
+              Reload Data
+            </button> */}
+            <button 
+              onClick={() => console.log('Current data:',userData)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Log Data
+            </button>
+            <pre className="mt-4 text-xs bg-gray-500 p-4 rounded overflow-auto">
+              {JSON.stringify(userData, null, 2)}
+            </pre>
+      </div>
       
       {message && (
         <div className={`message ${message.includes('successfully') ? 'success' : 'error'}`}>
-          {message}
+          {
+            message
+          }
         </div>
       )}
 
@@ -112,6 +139,7 @@ const Profile = () => {
                 required
               />
             </div>
+        
 
             <div className="form-group">
               <label>Email</label>
