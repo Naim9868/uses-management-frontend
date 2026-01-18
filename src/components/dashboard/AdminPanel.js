@@ -1,32 +1,87 @@
 // src/components/dashboard/AdminPanel.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect,useRef } from 'react';
 import { getAllUsers, updateUserRole, deleteUser } from '../../services/user';
 import { useAuth } from '../../context/AuthContext';
+import { useSearchParams } from 'react-router-dom';
 
 const AdminPanel = () => {
   const { user } = useAuth();
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [stats, setStats] = useState({
+     total: 0, 
+     admins: 0, 
+     verified: 0, 
+     unverified: 0 
+    });
+
+  const abortRef = useRef(null);
+
+  const [query, setQuery] = useState({
+    page: Number(searchParams.get('page')) || 1,
+    limit: 50,
+    search: searchParams.get('search') || '',
+    role: searchParams.get('role') || ''
+  });
+ 
 
   useEffect(() => {
-    loadUsers();
-  }, []);
+      fetchUsers();
+      syncUrl();
+      // eslint-disable-next-line
+  }, [query.page, query.limit, query.search, query.role]);
 
-  const loadUsers = async () => {
+
+  const syncUrl = () => {
+    setSearchParams({
+      page: query.page,
+      search: query.search || '',
+      role: query.role || ''
+    });
+  };
+
+  const fetchUsers = async () => {
+    if (abortRef.current) abortRef.current.abort();
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       setLoading(true);
-      const result = await getAllUsers();
-      setUsers(result.users || []);
-    } catch (error) {
-      setMessage('Error loading users');
-      console.error('Error loading users:', error);
+
+      const res = await getAllUsers(
+        query.page,
+        query.limit,
+        query.search,
+        query.role,
+        controller.signal
+      );
+      console.log("Fetched users:", res);
+      setUsers(res.users);
+      setPagination(res.pagination);
+      setStats({ ...res.stats[0] });
+
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setMessage('Failed to load users');
+      }
     } finally {
       setLoading(false);
     }
   };
+
+
+  const handleSearchChange = (e) => {
+    setQuery(prev => ({
+      ...prev,
+      search: e.target.value,
+      page: 1
+    }));
+  };
+
 
   const handleRoleChange = async (userId, newRole) => {
     try {
@@ -37,11 +92,20 @@ const AdminPanel = () => {
       setUsers(users.map(user => 
         user._id === userId ? { ...user, role: newRole } : user
       ));
-      
+
       setTimeout(() => setMessage(''), 3000);
     } catch (error) {
       setMessage(error.response?.data?.message || 'Error updating role');
     }
+  };
+
+
+  const handleRoleFilter = (e) => {
+    setQuery(prev => ({
+      ...prev,
+      role: e.target.value,
+      page: 1
+    }));
   };
 
   const handleDeleteUser = async (userId, userName) => {
@@ -60,24 +124,23 @@ const AdminPanel = () => {
     }
   };
 
-  // Filter users based on search and role filter
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter ? user.role === roleFilter : true;
-    
-    return matchesSearch && matchesRole;
-  });
 
-  console.log("all users:", users);
+  const getPageNumbers = () => {
+    if (!pagination) return [];
 
-  if (loading) {
-    return (
-      <div className="admin-container">
-        <div className="loading">Loading users...</div>
-      </div>
-    );
-  }
+    const pages = [];
+    const maxPagesToShow = 5;
+
+    let start = Math.max(1, pagination.page - 2);
+    let end = Math.min(pagination.totalPages, start + maxPagesToShow - 1);
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+
+    return pages;
+  };
+
 
   return (
     <div className="admin-container">
@@ -99,8 +162,8 @@ const AdminPanel = () => {
           <input
             type="text"
             placeholder="Search by name or email..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            value={query.search}
+            onChange={handleSearchChange} 
             className="search-input"
           />
         </div>
@@ -108,8 +171,8 @@ const AdminPanel = () => {
         <div className="filter-group">
           <label>Filter by Role:</label>
           <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            value={query.role}
+            onChange={handleRoleFilter}
             className="role-filter"
           >
             <option value="">All Roles</option>
@@ -117,11 +180,42 @@ const AdminPanel = () => {
             <option value="admin">Admin</option>
           </select>
         </div>
-
-        <button onClick={loadUsers} className="refresh-btn">
+        
+        <button
+          onClick={fetchUsers}
+          className="refresh-btn"
+        >
           Refresh
         </button>
+       </div>
+
+        {/* Statistics */}
+      <div className="admin-stats">
+        <div className="stat-card">
+          <h3>Total Users</h3>
+          <p className="stat-number">{stats.totalUsers || 0}</p>
+        </div>
+        <div className="stat-card">
+          <h3>Admins</h3>
+          <p className="stat-number">
+            {stats.totalAdmins}
+          </p>
+        </div>
+        <div className="stat-card">
+          <h3>Verified Users</h3>
+          <p className="stat-number">
+            {stats.totalVerified}
+          </p>
+        </div>
+        <div className="stat-card">
+          <h3>Unverified</h3>
+          <p className="stat-number">
+            {stats.totalUnverified}
+          </p>
+        </div>
       </div>
+
+     
 
       {/* Users Table */}
       <div className="users-table-container">
@@ -138,14 +232,20 @@ const AdminPanel = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredUsers.length === 0 ? (
-              <tr>
-                <td colSpan="7" className="no-users">
-                  No users found
-                </td>
-              </tr>
-            ) : (
-              filteredUsers.map((userItem, index) => (
+             {loading ? (
+                <tr>
+                  <td colSpan="7" className="loading">
+                    Searching users...
+                  </td>
+                </tr>
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan="7" className="no-users">
+                    No users found
+                  </td>
+                </tr>
+              ) : (
+              users.map((userItem, index) => (
                 <tr key={userItem._id} className={userItem._id === user?._id ? 'current-user' : ''}>
                   <td>{index + 1}</td>
                   <td>
@@ -193,33 +293,45 @@ const AdminPanel = () => {
             )}
           </tbody>
         </table>
+        
       </div>
 
-      {/* Statistics */}
-      <div className="admin-stats">
-        <div className="stat-card">
-          <h3>Total Users</h3>
-          <p className="stat-number">{users.length}</p>
+      {/* Pagination Controls */}
+        {pagination && (
+          <div className="pagination">
+          <button
+            disabled={!pagination?.hasPrev}
+            onClick={() =>
+              setQuery(prev => ({ ...prev, page: prev.page - 1 }))
+            }
+          >
+            ◀ prev
+          </button>
+
+          {getPageNumbers().map(p => (
+            <button
+              key={p}
+              className={p === pagination.page ? 'active' : ''}
+              onClick={() =>
+                setQuery(prev => ({ ...prev, page: p }))
+              }
+            >
+              {p}
+            </button>
+          ))}
+
+          <button
+            disabled={!pagination?.hasNext}
+            onClick={() =>
+              setQuery(prev => ({ ...prev, page: prev.page + 1 }))
+            }
+          >
+           ▶ next 
+          </button>
         </div>
-        <div className="stat-card">
-          <h3>Admins</h3>
-          <p className="stat-number">
-            {users.filter(u => u.role === 'admin').length}
-          </p>
-        </div>
-        <div className="stat-card">
-          <h3>Verified Users</h3>
-          <p className="stat-number">
-            {users.filter(u => u.isVerified).length}
-          </p>
-        </div>
-        <div className="stat-card">
-          <h3>Unverified</h3>
-          <p className="stat-number">
-            {users.filter(u => !u.isVerified).length}
-          </p>
-        </div>
-      </div>
+
+        )}
+      
     </div>
   );
 };

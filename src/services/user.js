@@ -25,11 +25,15 @@ export const changePassword = async (passwordData) => {
 //   return response.data;
 // };
 
-export const getAllUsers = async (page = 1, limit = 50, search = '') => {
+export const getAllUsers = async (page, limit, search, signal) => {
   const params = { page, limit };
   if (search) params.search = search;
-  
-  const response = await api.get('/admin/users', { params });
+
+  const response = await api.get('/admin/users', {
+    params,
+    signal
+  });
+
   return response.data;
 };
 

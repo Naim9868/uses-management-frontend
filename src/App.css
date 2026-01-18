@@ -428,9 +428,10 @@ button:disabled {
 /* Statistics */
 .admin-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, 1fr); /* repeat(auto-fit, minmax(200px, 1fr));*/
   gap: 1rem;
   margin-top: 2rem;
+  margin-bottom: 1rem;
 }
 
 .stat-card {
@@ -455,6 +456,67 @@ button:disabled {
   color: #4361ee;
   margin: 0;
 }
+
+.skeleton-line {
+  height: 14px;
+  background: linear-gradient(
+    90deg,
+    #eee 25%,
+    #ddd 37%,
+    #eee 63%
+  );
+  animation: shimmer 1.4s infinite;
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+
+
+/* Pagination container */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0;
+}
+
+/* Pagination buttons */
+.pagination button {
+  max-width: 50px;
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  color: #333;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+/* Hover */
+.pagination button:hover:not(:disabled) {
+  background-color: #f0f0f0;
+}
+
+/* Active page */
+.pagination button.active {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+  font-weight: 600;
+}
+
+/* Disabled buttons */
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 
 /* Responsive */
 @media (max-width: 768px) {

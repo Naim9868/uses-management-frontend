@@ -78,7 +78,10 @@ const Profile = () => {
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword
       });
-      setMessage('Password changed successfully');
+      setMessage('Profile updated successfully');
+      setTimeout(()=>{
+              setMessage('');
+      }, 5000);
       setPasswordForm({
         currentPassword: '',
         newPassword: '',

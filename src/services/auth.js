@@ -50,6 +50,6 @@ export const logout = () => {
 // Get current user
 export const getCurrentUser = () => {
   const user = localStorage.getItem('user');
-  console.log(JSON.parse(user));
+  // console.log(JSON.parse(user));
   return user ? JSON.parse(user) : null;
 };
